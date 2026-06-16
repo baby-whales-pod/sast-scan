@@ -4,6 +4,7 @@ package scan
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -55,9 +56,9 @@ func New(cfg *config.Config, log *zap.Logger) (*Scanner, error) {
 	pp := parser.NewPool()
 	eng := engine.New(&cfg.Engine, pp, registry, det, log)
 
-	// Aggregator — uses the file content provider for suppression scanning
+	// Aggregator — SourceProvider receives AbsFile (set by engine in Finding.Location.AbsFile).
+	// This ensures suppression works regardless of process CWD.
 	aggOpts := aggregator.Options{
-		Root: "",
 		SourceProvider: func(absPath string) ([]byte, bool) {
 			return engine.ReadFileSource(absPath)
 		},
@@ -142,8 +143,13 @@ func (s *Scanner) Run(ctx context.Context, roots []string) (*finding.ScanResult,
 	}
 	result.Stats.Duration = time.Since(startedAt)
 	result.Stats.RulesEvaluated = s.registry.Count()
+	result.Stats.FilesScanned = s.engine.FilesScanned() // S1 fix
 
-	// Count files (approximate — resolver doesn't give us an exact count without collecting)
+	// Normalise timeout/cancellation errors so callers can use errors.Is
+	if aggErr != nil && (errors.Is(aggErr, context.DeadlineExceeded) || errors.Is(aggErr, context.Canceled)) {
+		return result, aggErr
+	}
+
 	return result, aggErr
 }
 

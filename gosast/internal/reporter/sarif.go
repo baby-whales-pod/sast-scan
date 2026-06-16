@@ -23,7 +23,7 @@ func (r *sarifReporter) Write(w io.Writer, result *finding.ScanResult) error {
 	run := sarif.NewRunWithInformationURI("gosast", "https://github.com/baby-whales-pod/sast-scan")
 	doc.AddRun(run)
 
-	// Emit one reportingDescriptor per unique rule
+	// Emit one reportingDescriptor per unique rule (S5: include remediation as help/fullDescription).
 	rulesSeen := make(map[string]bool)
 	for _, f := range result.Findings {
 		if rulesSeen[f.RuleID] {
@@ -35,6 +35,13 @@ func (r *sarifReporter) Write(w io.Writer, result *finding.ScanResult) error {
 			WithName(f.RuleID).
 			WithShortDescription(sarif.NewMultiformatMessageString(f.Message))
 
+		// Emit remediation guidance so SARIF viewers (GitHub, VS Code) can surface it.
+		if f.Remediation != "" {
+			rd.WithFullDescription(sarif.NewMultiformatMessageString(f.Remediation)).
+				WithHelp(sarif.NewMultiformatMessageString(f.Remediation))
+		}
+
+		// Add CWE/OWASP as property tags
 		var tags []string
 		tags = append(tags, f.CWE...)
 		tags = append(tags, f.OWASP...)

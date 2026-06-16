@@ -34,7 +34,7 @@ func (r *TextReporter) Write(w io.Writer, result *finding.ScanResult) error {
 	fmt.Fprintf(w, "Root:         %s\n", result.Root)
 	fmt.Fprintf(w, "Started:      %s\n", result.StartedAt.Format(time.RFC3339))
 	fmt.Fprintf(w, "Duration:     %s\n", result.Stats.Duration.Round(time.Millisecond))
-	fmt.Fprintf(w, "Files scanned:%d\n", result.Stats.FilesScanned)
+	fmt.Fprintf(w, "Files scanned: %d\n", result.Stats.FilesScanned)
 	fmt.Fprintf(w, "Rules used:   %d\n", result.Stats.RulesEvaluated)
 
 	active := result.ActiveFindings()

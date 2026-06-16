@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -107,7 +108,7 @@ func TestResolveMissing(t *testing.T) {
 func TestResolveCancellation(t *testing.T) {
 	dir := t.TempDir()
 	for i := 0; i < 50; i++ {
-		p := filepath.Join(dir, filepath.Join(dir, "file"+itoa(i)+".go"))
+		p := filepath.Join(dir, "file"+itoa(i)+".go")
 		_ = os.WriteFile(p, []byte("package main"), 0600)
 	}
 
@@ -140,5 +141,5 @@ func drain2(ch <-chan error) {
 }
 
 func itoa(n int) string {
-	return string(rune('0' + n%10))
+	return strconv.Itoa(n)
 }

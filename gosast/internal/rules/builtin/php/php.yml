@@ -58,4 +58,4 @@ rules:
     patterns:
       - kind: regex
         regex: '(?i)\b(?:md5|sha1)\s*\('
-        pattern_not: '(?i)//.*(?:md5|sha1)'
+        pattern_not: '^\s*(?://|#).*(?:md5|sha1)'

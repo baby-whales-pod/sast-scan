@@ -56,4 +56,5 @@ rules:
       - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/eval
     patterns:
       - kind: regex
-        regex: '\beval\s*\([^)]*(?:req\.|request\.|param|query|body|input)'
+        regex: '\beval\s*\([^"''`][^)]*\)'
+        pattern_not: '//.*eval'

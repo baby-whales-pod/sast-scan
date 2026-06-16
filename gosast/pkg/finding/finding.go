@@ -47,7 +47,12 @@ func (s Severity) IsValid() bool {
 
 // Location describes where in a source file a finding was detected.
 type Location struct {
-	File      string `json:"file"`
+	// File is the path to display (relative to scan root).
+	File    string `json:"file"`
+	// AbsFile is the absolute path used internally (e.g. for suppression source lookup).
+	// It is not serialised to JSON output.
+	AbsFile string `json:"-"`
+
 	StartLine int    `json:"start_line"` // 1-based
 	StartCol  int    `json:"start_col"`  // 1-based
 	EndLine   int    `json:"end_line"`
@@ -67,6 +72,9 @@ type Finding struct {
 	Location    Location          `json:"location"`
 	Fingerprint string            `json:"fingerprint"`
 	Metadata    map[string]string `json:"metadata,omitempty"`
+
+	// Remediation guidance to display in reports.
+	Remediation string `json:"remediation,omitempty"`
 
 	// Suppression fields (populated by aggregator, not emitted in clean output)
 	Suppressed     bool   `json:"suppressed,omitempty"`

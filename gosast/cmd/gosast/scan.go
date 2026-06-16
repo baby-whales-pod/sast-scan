@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -67,7 +68,8 @@ func newScanCmd() *cobra.Command {
 
 			result, runErr := scanner.Run(context.Background(), args)
 
-			if runErr != nil && runErr == context.DeadlineExceeded {
+			// BLOCKER-2 fix: use errors.Is to correctly detect wrapped timeout/cancel errors.
+			if errors.Is(runErr, context.DeadlineExceeded) || errors.Is(runErr, context.Canceled) {
 				writeReport(cfg, result, logger)
 				os.Exit(ExitTimeout)
 			}

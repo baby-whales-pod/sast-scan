@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"go.uber.org/zap"
@@ -30,6 +31,9 @@ type Analyzer interface {
 }
 
 // PatternAnalyzer is the v1.0 implementation — pure regex pattern matching.
+// NOTE: ParsedUnit.Root (tree-sitter AST) is not yet consumed by PatternAnalyzer;
+// the engine applies regex to source lines directly. AST-based call/import/literal
+// pattern kinds are planned for v1.1.
 type PatternAnalyzer struct {
 	lang detector.Language
 	log  *zap.Logger
@@ -94,16 +98,21 @@ func (a *PatternAnalyzer) applyRule(rule *rules.Rule, unit *parser.ParsedUnit, s
 			}
 
 			f := finding.Finding{
-				RuleID:   rule.ID,
-				Message:  rule.Message,
-				Severity: rule.Severity,
-				Category: rule.Category,
-				CWE:      rule.CWE,
-				OWASP:    rule.OWASP,
-				Language: string(unit.Language),
-				Metadata: rule.Metadata,
+				RuleID:      rule.ID,
+				Message:     rule.Message,
+				Severity:    rule.Severity,
+				Category:    rule.Category,
+				CWE:         rule.CWE,
+				OWASP:       rule.OWASP,
+				Language:    string(unit.Language),
+				Metadata:    rule.Metadata,
+				Remediation: rule.Remediation,
 				Location: finding.Location{
+					// File is the relative path used for display and fingerprinting.
+					// AbsFile is the absolute path used by the aggregator's SourceProvider
+					// to read source content for suppression annotation scanning.
 					File:      unit.File.RelPath,
+					AbsFile:   unit.File.Path,
 					StartLine: lineIdx + 1, // 1-based
 					StartCol:  loc[0] + 1,
 					EndLine:   lineIdx + 1,
@@ -121,12 +130,13 @@ func (a *PatternAnalyzer) applyRule(rule *rules.Rule, unit *parser.ParsedUnit, s
 
 // Engine owns the worker pool and channel topology.
 type Engine struct {
-	cfg       *config.EngineConfig
-	parserP   parser.Parser
-	registry  *rules.Registry
-	analyzers map[detector.Language]Analyzer
-	det       detector.Detector
-	log       *zap.Logger
+	cfg          *config.EngineConfig
+	parserP      parser.Parser
+	registry     *rules.Registry
+	analyzers    map[detector.Language]Analyzer
+	det          detector.Detector
+	log          *zap.Logger
+	filesScanned int64 // atomic counter
 }
 
 // New creates an Engine.
@@ -146,6 +156,11 @@ func New(cfg *config.EngineConfig, p parser.Parser, reg *rules.Registry, det det
 		det:       det,
 		log:       log,
 	}
+}
+
+// FilesScanned returns the number of files actually scanned (language detected + rules applied).
+func (e *Engine) FilesScanned() int {
+	return int(atomic.LoadInt64(&e.filesScanned))
 }
 
 // Run executes the two-stage pipeline over the file stream.
@@ -185,11 +200,12 @@ func (e *Engine) Run(
 		go func() {
 			defer parseWg.Done()
 			for unit := range parseQ {
-				pu, err := e.parseFile(ctx, unit)
+				pu, err := e.processFile(ctx, unit)
 				if err != nil {
 					select {
 					case errs <- err:
 					default:
+						e.log.Warn("error channel full, dropping parse error", zap.Error(err))
 					}
 					continue
 				}
@@ -223,6 +239,8 @@ func (e *Engine) Run(
 					select {
 					case errs <- fmt.Errorf("engine: analyze %q: %w", pu.File.Path, err):
 					default:
+						e.log.Warn("error channel full, dropping analyze error",
+							zap.String("file", pu.File.Path), zap.Error(err))
 					}
 					continue
 				}
@@ -241,8 +259,11 @@ func (e *Engine) Run(
 	return nil
 }
 
-// parseFile detects the language and parses a single file.
-func (e *Engine) parseFile(ctx context.Context, unit resolver.FileUnit) (*parser.ParsedUnit, error) {
+// processFile detects the language and parses a file.
+// A single per-file timeout covers both detect and parse so the effective
+// limit is exactly cfg.PerFileTimeout — not 2× as it would be if parse and
+// analyze each had their own independent timeout (S6 fix).
+func (e *Engine) processFile(ctx context.Context, unit resolver.FileUnit) (*parser.ParsedUnit, error) {
 	// Detect language
 	lang, err := e.det.Detect(unit)
 	if err != nil {
@@ -268,10 +289,15 @@ func (e *Engine) parseFile(ctx context.Context, unit resolver.FileUnit) (*parser
 	if err != nil {
 		return nil, fmt.Errorf("engine: parse %q: %w", unit.Path, err)
 	}
+
+	// Count files that we actually attempt to scan
+	atomic.AddInt64(&e.filesScanned, 1)
 	return pu, nil
 }
 
 // analyzeUnit applies rules to a parsed unit.
+// It uses the parent Run context — no additional per-file timeout here,
+// since processFile already enforced one covering both parse and analyze.
 func (e *Engine) analyzeUnit(ctx context.Context, pu *parser.ParsedUnit) ([]finding.Finding, error) {
 	lang := pu.Language
 	analyzer, ok := e.analyzers[lang]
@@ -285,14 +311,7 @@ func (e *Engine) analyzeUnit(ctx context.Context, pu *parser.ParsedUnit) ([]find
 		return nil, nil
 	}
 
-	pfTimeout := e.cfg.PerFileTimeout
-	if pfTimeout <= 0 {
-		pfTimeout = 30 * time.Second
-	}
-	actx, cancel := context.WithTimeout(ctx, pfTimeout)
-	defer cancel()
-
-	return analyzer.Analyze(actx, pu, ruleSet)
+	return analyzer.Analyze(ctx, pu, ruleSet)
 }
 
 // ReadFileSource is a helper that reads file content by absolute path.

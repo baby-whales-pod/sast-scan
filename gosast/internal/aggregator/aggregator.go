@@ -82,12 +82,20 @@ func (a *aggregator) Consume(ctx context.Context, in <-chan finding.Finding) (*f
 
 // checkSuppression checks whether the source line or the preceding line
 // contains a suppression annotation, and marks the finding accordingly.
+// It uses f.Location.AbsFile (absolute path) for the SourceProvider lookup
+// so suppression works regardless of the process working directory.
 func (a *aggregator) checkSuppression(f *finding.Finding) {
 	if a.opts.SourceProvider == nil {
 		return
 	}
 
-	src := a.getSource(f.Location.File)
+	// Use AbsFile when available; fall back to File (e.g. in tests that set
+	// File directly without AbsFile).
+	key := f.Location.AbsFile
+	if key == "" {
+		key = f.Location.File
+	}
+	src := a.getSource(key)
 	if src == nil {
 		return
 	}

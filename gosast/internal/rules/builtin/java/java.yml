@@ -12,7 +12,7 @@ rules:
       - https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/java/sql/PreparedStatement.html
     patterns:
       - kind: regex
-        regex: '(?i)(?:createStatement\s*\(\s*\)|executeQuery\s*\(\s*"[^"]*\+|execute\s*\(\s*"[^"]*\+)'
+        regex: '(?i)(?:executeQuery|executeUpdate|execute)\s*\(\s*"[^"]*"\s*\+'
 
   - id: JAVA-CRED-001
     message: "Hardcoded credential in Java source"
@@ -56,3 +56,4 @@ rules:
     patterns:
       - kind: regex
         regex: 'DocumentBuilderFactory\.newInstance\(\)|SAXParserFactory\.newInstance\(\)|XMLInputFactory\.newInstance\(\)'
+        pattern_not: 'disallow-doctype-decl|external-general-entities|IS_SUPPORTING_EXTERNAL_ENTITIES'
