@@ -237,7 +237,7 @@ Les résultats apparaissent alors dans l'onglet **Security → Code scanning** d
 
 ## HTML (html)
 
-Le format HTML produit un rapport autonome (standalone) ne nécessitant aucune dépendance externe. Il inclut la coloration syntaxique du code source, les extraits de code contextuels et des filtres interactifs.
+Le format HTML produit un rapport autonome ne nécessitant aucune dépendance externe. Il inclut la coloration syntaxique du code source, les extraits de code contextuels et des filtres interactifs.
 
 ### Caractéristiques du rapport HTML
 

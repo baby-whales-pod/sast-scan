@@ -9,11 +9,11 @@
 - [Introduction](#introduction)
 - [Structure YAML d'une règle](#structure-yaml-dune-règle)
 - [Champs obligatoires et optionnels](#champs-obligatoires-et-optionnels)
-- [Exemple complet — Injection SQL](#exemple-complet--injection-sql)
+- [Exemple complet — Injection SQL](#exemple-complet-injection-sql)
 - [Niveaux de gravité](#niveaux-de-gravité)
 - [Patterns de détection](#patterns-de-détection)
 - [Tests de règles](#tests-de-règles)
-- [Utilisation avec `--rules`](#utilisation-avec---rules)
+- [Utilisation avec `--rules`](#utilisation-avec-rules)
 - [Bonnes pratiques](#bonnes-pratiques)
 
 ---

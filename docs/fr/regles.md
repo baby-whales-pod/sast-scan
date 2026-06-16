@@ -8,18 +8,18 @@
 
 - [Convention de nommage](#convention-de-nommage)
 - [Niveaux de gravité](#niveaux-de-gravité)
-- [INJ — Injection](#inj--injection)
-- [AUTH — Authentification et sessions](#auth--authentification-et-sessions)
-- [CRYPTO — Cryptographie](#crypto--cryptographie)
-- [XSS — Cross-Site Scripting](#xss--cross-site-scripting)
-- [PATH — Traversée de répertoires](#path--traversée-de-répertoires)
-- [DESER — Désérialisation](#deser--désérialisation)
-- [SSRF — SSRF et redirections ouvertes](#ssrf--ssrf-et-redirections-ouvertes)
-- [INFO — Divulgation d'informations](#info--divulgation-dinformations)
-- [DEP — Dépendances vulnérables](#dep--dépendances-vulnérables)
-- [IAC — Infrastructure as Code](#iac--infrastructure-as-code)
-- [SEC — Détection de secrets](#sec--détection-de-secrets)
-- [MEM — Mémoire et concurrence](#mem--mémoire-et-concurrence)
+- [INJ — Injection](#inj-injection)
+- [AUTH — Authentification et sessions](#auth-authentification-et-sessions)
+- [CRYPTO — Cryptographie](#crypto-cryptographie)
+- [XSS — Cross-Site Scripting](#xss-cross-site-scripting)
+- [PATH — Traversée de répertoires](#path-traversée-de-répertoires)
+- [DESER — Désérialisation](#deser-désérialisation)
+- [SSRF — SSRF et redirections ouvertes](#ssrf-ssrf-et-redirections-ouvertes)
+- [INFO — Divulgation d'informations](#info-divulgation-dinformations)
+- [DEP — Dépendances vulnérables](#dep-dépendances-vulnérables)
+- [IAC — Infrastructure as Code](#iac-infrastructure-as-code)
+- [SEC — Détection de secrets](#sec-détection-de-secrets)
+- [MEM — Mémoire et concurrence](#mem-mémoire-et-concurrence)
 
 ---
 
@@ -27,7 +27,7 @@
 
 Les identifiants de règles suivent le format `<CATÉGORIE>-<NNN>` :
 
-- `<CATÉGORIE>` : préfixe à trois lettres identifiant la famille de vulnérabilité
+- `<CATÉGORIE>` : préfixe en majuscules de 2 à 6 lettres identifiant la famille de vulnérabilité
 - `<NNN>` : numéro séquentiel à trois chiffres (ex. : `001`, `042`)
 
 Exemple : `INJ-001` désigne la première règle de la catégorie Injection.

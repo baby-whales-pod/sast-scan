@@ -176,11 +176,12 @@ gosast:
   before_script:
     - go install github.com/baby-whales-pod/sast-scan/cmd/gosast@latest
   script:
-    - gosast scan
-        --output sarif
-        --output-file gl-sast-report.sarif
-        --fail-on high
-        --no-color
+    - |
+      gosast scan \
+        --output sarif \
+        --output-file gl-sast-report.sarif \
+        --fail-on high \
+        --no-color \
         .
   artifacts:
     when: always
@@ -203,12 +204,13 @@ gosast-docker:
   services:
     - docker:24-dind
   script:
-    - docker run --rm
-        -v $CI_PROJECT_DIR:/src
-        ghcr.io/baby-whales-pod/sast-scan scan
-        --output sarif
-        --output-file /src/gosast.sarif
-        --fail-on high
+    - |
+      docker run --rm \
+        -v $CI_PROJECT_DIR:/src \
+        ghcr.io/baby-whales-pod/sast-scan scan \
+        --output sarif \
+        --output-file /src/gosast.sarif \
+        --fail-on high \
         /src
   artifacts:
     when: always

@@ -36,13 +36,13 @@ gosast scan [OPTIONS] <chemin>
 | `--output`, `-o` | `text` | Format de sortie : `text`, `json`, `sarif`, `html`, `junit` |
 | `--output-file`, `-f` | _(sortie standard)_ | Fichier de destination pour le rapport |
 | `--rules` | _(règles intégrées)_ | Répertoire ou fichier de règles personnalisées supplémentaires |
-| `--severity`, `-s` | `low` | Gravité minimale à signaler : `informational`, `low`, `medium`, `high`, `critical` |
-| `--language`, `-l` | _(auto-détection)_ | Restreindre l'analyse à un langage : `go`, `python`, `javascript`, `java`, `php`, `ruby`, `rust`, `c`, `csharp`, `kotlin`, `swift`, `terraform`, `yaml`, `sql`, `dockerfile` |
-| `--exclude`, `-e` | — | Motif(s) glob à exclure (répétable) |
-| `--workers`, `-w` | `4` | Nombre de goroutines d'analyse en parallèle |
-| `--timeout`, `-t` | `5m` | Délai maximal d'analyse (ex. : `30s`, `5m`, `1h`) |
+| `--severity` | `low` | Gravité minimale à signaler : `informational`, `low`, `medium`, `high`, `critical` |
+| `--language` | _(auto-détection)_ | Restreindre l'analyse à un langage : `go`, `python`, `javascript`, `java`, `php`, `ruby`, `rust`, `c`, `csharp`, `kotlin`, `swift`, `terraform`, `yaml`, `sql`, `dockerfile` |
+| `--exclude` | — | Motif(s) glob à exclure (répétable) |
+| `--workers` | `4` | Nombre de goroutines d'analyse en parallèle |
+| `--timeout` | `5m` | Délai maximal d'analyse (ex. : `30s`, `5m`, `1h`) |
 | `--fail-on` | `high` | Retourner le code de sortie 1 si une vulnérabilité de cette gravité (ou supérieure) est détectée |
-| `--config`, `-c` | `.gosast.yml` | Chemin vers le fichier de configuration |
+| `--config` | `.gosast.yml` | Chemin vers le fichier de configuration |
 | `--no-color` | `false` | Désactiver la colorisation de la sortie terminal |
 | `--verbose`, `-v` | `false` | Afficher les détails de l'analyse (fichiers analysés, règles chargées, etc.) |
 

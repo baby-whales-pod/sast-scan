@@ -26,7 +26,7 @@ GoSAST analyse votre code source à la recherche de vulnérabilités de sécurit
 **Caractéristiques principales :**
 
 - Analyse statique multi-langages depuis une seule commande
-- Plus de 100 règles de sécurité intégrées couvrant les vulnérabilités OWASP Top 10
+- 95 règles de sécurité intégrées couvrant les vulnérabilités OWASP Top 10
 - Sortie SARIF 2.1 compatible GitHub Advanced Security et VS Code
 - Règles personnalisables en YAML
 - Analyse de flux de données (taint analysis) pour détecter les injections

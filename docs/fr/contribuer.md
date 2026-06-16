@@ -266,14 +266,14 @@ Avant d'ouvrir une pull request, vérifiez les points suivants :
 
 - **Précision de la règle** : la règle détecte-t-elle réellement la vulnérabilité visée sans trop de faux positifs ?
 - **Couverture des tests** : les fixtures couvrent-elles les cas limites importants ?
-- **Qualité de la documentation** : le `message` et le `fix` sont-ils clairs et actionables ?
+- **Qualité de la documentation** : le `message` et le `fix` sont-ils clairs et exploitables ?
 - **Cohérence** : la règle respecte-t-elle les conventions du projet ?
 
 ---
 
 ## Code de conduite
 
-GoSAST s'engage à maintenir un environnement ouvert et accueillant. Tous les contributeurs sont tenus de respecter notre [Code de conduite](../../CODE_OF_CONDUCT.md).
+GoSAST s'engage à maintenir un environnement ouvert et accueillant. Tous les contributeurs sont tenus de respecter notre code de conduite (Code of Conduct, à venir).
 
 En résumé :
 - Soyez respectueux et bienveillant envers les autres contributeurs
@@ -287,7 +287,7 @@ En résumé :
 - 💬 **Discussions** : [GitHub Discussions](https://github.com/baby-whales-pod/sast-scan/discussions)
 - 🐛 **Signaler un bogue** : [Ouvrir une issue](https://github.com/baby-whales-pod/sast-scan/issues/new?template=bug_report.md)
 - 💡 **Proposer une fonctionnalité** : [Ouvrir une issue](https://github.com/baby-whales-pod/sast-scan/issues/new?template=feature_request.md)
-- 🔒 **Signaler une vulnérabilité de sécurité** : consultez [SECURITY.md](../../SECURITY.md)
+- 🔒 **Signaler une vulnérabilité de sécurité** : consultez la politique de sécurité du dépôt (SECURITY.md, à venir)
 
 ---
 
