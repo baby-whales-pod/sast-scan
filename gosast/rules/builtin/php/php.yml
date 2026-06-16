@@ -1,0 +1,61 @@
+rules:
+  - id: PHP-XSS-001
+    message: "Potential XSS: unsanitized user input echoed into HTML output"
+    severity: high
+    category: xss
+    languages: [php]
+    cwe: [CWE-79]
+    owasp: [A03:2021]
+    remediation: "Always use htmlspecialchars($var, ENT_QUOTES, 'UTF-8') before echoing user data."
+    references:
+      - https://owasp.org/www-community/attacks/xss/
+      - https://www.php.net/manual/en/function.htmlspecialchars.php
+    patterns:
+      - kind: regex
+        regex: '(?i)echo\s+\$_(?:GET|POST|REQUEST|COOKIE)|print\s+\$_(?:GET|POST|REQUEST|COOKIE)'
+        pattern_not: 'htmlspecialchars|htmlentities|strip_tags'
+
+  - id: PHP-SQL-001
+    message: "Potential SQL injection: user input in MySQL query without parameterization"
+    severity: high
+    category: injection
+    languages: [php]
+    cwe: [CWE-89]
+    owasp: [A03:2021]
+    remediation: "Use PDO with prepared statements. Avoid mysql_query() / mysqli_query() with string concatenation."
+    references:
+      - https://owasp.org/www-community/attacks/SQL_Injection
+      - https://www.php.net/manual/en/pdo.prepare.php
+    patterns:
+      - kind: regex
+        regex: '(?i)(?:mysql_query|mysqli_query|->query)\s*\([^)]*\$_(?:GET|POST|REQUEST|COOKIE)'
+
+  - id: PHP-CRED-001
+    message: "Hardcoded credential detected in PHP source"
+    severity: critical
+    category: credential
+    languages: [php]
+    cwe: [CWE-798]
+    owasp: [A07:2021]
+    remediation: "Store credentials in environment variables via getenv() or outside the web root."
+    references:
+      - https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password
+    patterns:
+      - kind: regex
+        regex: '(?i)\$(?:password|passwd|secret|api_key|apikey|token)\s*=\s*[''"][^''"]{4,}[''"]'
+        pattern_not: '(?i)\$(?:password|passwd|secret)\s*=\s*[''"]?(?:getenv|your[-_]|example|placeholder|<|changeme)'
+
+  - id: PHP-CRYPTO-001
+    message: "Weak hash function (md5() or sha1()) detected in PHP"
+    severity: medium
+    category: crypto
+    languages: [php]
+    cwe: [CWE-327]
+    owasp: [A02:2021]
+    remediation: "Use password_hash() with PASSWORD_BCRYPT or PASSWORD_ARGON2ID for passwords; hash('sha256', ...) for other hashing."
+    references:
+      - https://www.php.net/manual/en/function.password-hash.php
+    patterns:
+      - kind: regex
+        regex: '(?i)\b(?:md5|sha1)\s*\('
+        pattern_not: '(?i)//.*(?:md5|sha1)'

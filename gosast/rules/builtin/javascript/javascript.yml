@@ -1,0 +1,59 @@
+rules:
+  - id: JS-XSS-001
+    message: "Potential DOM XSS: user-controlled data written via innerHTML or document.write"
+    severity: high
+    category: xss
+    languages: [javascript]
+    cwe: [CWE-79]
+    owasp: [A03:2021]
+    remediation: "Use textContent instead of innerHTML. Sanitize with DOMPurify before rendering HTML."
+    references:
+      - https://owasp.org/www-community/attacks/xss/
+      - https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet.html
+    patterns:
+      - kind: regex
+        regex: '\.innerHTML\s*=|document\.write\s*\(|\.insertAdjacentHTML\s*\(|eval\s*\('
+        pattern_not: 'DOMPurify\.sanitize|sanitizeHtml'
+
+  - id: JS-CRED-001
+    message: "Hardcoded credential or API key in JavaScript source"
+    severity: critical
+    category: credential
+    languages: [javascript]
+    cwe: [CWE-798]
+    owasp: [A07:2021]
+    remediation: "Store secrets in environment variables (process.env) or a secrets manager."
+    references:
+      - https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password
+    patterns:
+      - kind: regex
+        regex: '(?i)(?:password|secret|api_key|apikey|token)\s*[:=]\s*[''"`][^''"`]{4,}[''"`]'
+        pattern_not: '(?i)(?:password|secret|api_key|apikey|token)\s*[:=]\s*[''"`]?(?:process\.env|your[-_]|example|placeholder|<|changeme)'
+
+  - id: JS-SQL-001
+    message: "Potential SQL injection in Node.js: string concatenation in query"
+    severity: high
+    category: injection
+    languages: [javascript]
+    cwe: [CWE-89]
+    owasp: [A03:2021]
+    remediation: "Use parameterized queries with your database driver."
+    references:
+      - https://owasp.org/www-community/attacks/SQL_Injection
+    patterns:
+      - kind: regex
+        regex: '(?i)(?:\.query|\.execute)\s*\([^)]*\+|`(?:SELECT|INSERT|UPDATE|DELETE)[^`]*\$\{'
+
+  - id: JS-EVAL-001
+    message: "Use of eval() with potentially untrusted data"
+    severity: high
+    category: injection
+    languages: [javascript]
+    cwe: [CWE-95]
+    owasp: [A03:2021]
+    remediation: "Avoid eval(). Use JSON.parse() for data, or safer alternatives."
+    references:
+      - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/eval
+    patterns:
+      - kind: regex
+        regex: '\beval\s*\([^)]*(?:req\.|request\.|param|query|body|input)'
