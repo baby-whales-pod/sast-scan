@@ -1,0 +1,59 @@
+rules:
+  - id: JAVA-SQL-001
+    message: "Potential SQL injection: Statement with string concatenation detected"
+    severity: high
+    category: injection
+    languages: [java]
+    cwe: [CWE-89]
+    owasp: [A03:2021]
+    remediation: "Use PreparedStatement with parameterized queries."
+    references:
+      - https://owasp.org/www-community/attacks/SQL_Injection
+      - https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/java/sql/PreparedStatement.html
+    patterns:
+      - kind: regex
+        regex: '(?i)(?:executeQuery|executeUpdate|execute)\s*\(\s*"[^"]*"\s*\+'
+
+  - id: JAVA-CRED-001
+    message: "Hardcoded credential in Java source"
+    severity: critical
+    category: credential
+    languages: [java]
+    cwe: [CWE-798]
+    owasp: [A07:2021]
+    remediation: "Externalize credentials via environment variables or a secrets manager."
+    references:
+      - https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password
+    patterns:
+      - kind: regex
+        regex: '(?i)(?:password|passwd|secret|apikey|api_key|token)\s*=\s*"[^"]{4,}"'
+        pattern_not: '(?i)(?:password|passwd|secret|apikey|api_key|token)\s*=\s*"(?:your[-_]|example|placeholder|<|changeme|System\.getenv)'
+
+  - id: JAVA-CRYPTO-001
+    message: "Weak cryptographic algorithm (MD5 or SHA-1) in use"
+    severity: medium
+    category: crypto
+    languages: [java]
+    cwe: [CWE-327]
+    owasp: [A02:2021]
+    remediation: "Use MessageDigest.getInstance(\"SHA-256\") or SHA-512. Use BCrypt for passwords."
+    references:
+      - https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
+    patterns:
+      - kind: regex
+        regex: 'MessageDigest\.getInstance\s*\(\s*"(?:MD5|SHA-1|SHA1)"'
+
+  - id: JAVA-XXE-001
+    message: "Potential XML External Entity (XXE) injection: unsafe DocumentBuilder or SAXParser"
+    severity: high
+    category: injection
+    languages: [java]
+    cwe: [CWE-611]
+    owasp: [A05:2021]
+    remediation: "Disable external entity processing: setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true)."
+    references:
+      - https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html
+    patterns:
+      - kind: regex
+        regex: 'DocumentBuilderFactory\.newInstance\(\)|SAXParserFactory\.newInstance\(\)|XMLInputFactory\.newInstance\(\)'
+        pattern_not: 'disallow-doctype-decl|external-general-entities|IS_SUPPORTING_EXTERNAL_ENTITIES'
